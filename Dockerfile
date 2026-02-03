@@ -1,13 +1,33 @@
+# Start with Python
 FROM python:3.10-slim
 
-# Install system compilers (Required for llama.cpp)
-RUN apt-get update && apt-get install -y build-essential gcc
+# Install system tools
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    software-properties-common \
+    && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /code
+WORKDIR /app
 
-COPY ./requirements.txt /code/requirements.txt
-RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+# Copy requirements and install
+COPY requirements.txt .
+# We need streamlit too, so let's add it explicitly here just in case
+RUN pip install --no-cache-dir -r requirements.txt streamlit
 
-COPY ./app /code/app
+# Copy EVERYTHING (API + Frontend)
+COPY ./app ./app
+COPY ./frontend ./frontend
+COPY ./run_app.sh .
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
+# Give permission to run the script
+RUN chmod +x run_app.sh
+
+# Set the environment variable so frontend talks to local API
+ENV API_URL="http://localhost:8000/triage"
+
+# Hugging Face expects port 7860
+EXPOSE 7860
+
+# Run the script that launches both
+CMD ["./run_app.sh"]
