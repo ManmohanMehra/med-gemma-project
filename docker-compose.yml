@@ -1,0 +1,24 @@
+services:
+  # Service 1: The Brain (FastAPI)
+  api:
+    build: .  # Uses the Dockerfile in the root
+    container_name: med-gemma-api
+    ports:
+      - "8000:80"  # Expose API on port 8000
+    env_file:
+      - .env       # Pass your HF_TOKEN securely
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+    # REMOVED: The 'deploy' section that asked for NVIDIA GPU
+
+  # Service 2: The Face (Streamlit)
+  web:
+    build: ./frontend  # Uses the Dockerfile in the frontend folder
+    container_name: med-gemma-dashboard
+    ports:
+      - "8501:8501" # Expose Dashboard on port 8501
+    environment:
+      # We talk to 'api' (the service name), not 'localhost'
+      - API_URL=http://api:80/triage 
+    depends_on:
+      - api  # Wait for the API to start before starting the dashboard

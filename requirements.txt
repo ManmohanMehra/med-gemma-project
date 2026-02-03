@@ -1,0 +1,5 @@
+fastapi
+uvicorn[standard]
+pydantic
+huggingface_hub
+llama-cpp-python
