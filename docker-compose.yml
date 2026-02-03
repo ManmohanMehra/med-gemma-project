@@ -1,15 +1,17 @@
 services:
   # Service 1: The Brain (FastAPI)
   api:
-    build: .  # Uses the Dockerfile in the root
+    build: 
+      context: .
+      dockerfile: Dockerfile.api   # <--- CHANGE THIS LINE (was just '.')
     container_name: med-gemma-api
     ports:
-      - "8000:80"  # Expose API on port 8000
+      - "8000:80"
     env_file:
-      - .env       # Pass your HF_TOKEN securely
+      - .env
     environment:
       - HF_TOKEN=${HF_TOKEN}
-    # REMOVED: The 'deploy' section that asked for NVIDIA GPU
+
 
   # Service 2: The Face (Streamlit)
   web:
