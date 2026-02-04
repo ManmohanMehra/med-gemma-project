@@ -8,8 +8,13 @@ import os
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # --- STARTUP ---
-    if not os.getenv("HF_TOKEN"):
-        print("⚠️  WARNING: HF_TOKEN not found. Model download might fail.")
+    hf_token = os.getenv("HF_TOKEN")
+    if hf_token:
+        # Use .strip() to remove leading/trailing newlines or spaces
+        cleaned_token = hf_token.strip() 
+        os.environ["HF_TOKEN"] = cleaned_token
+    else:
+        print("⚠️ WARNING: HF_TOKEN not found.")
     
     # Load the model explicitly
     predictor.load_model()
