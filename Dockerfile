@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     gcc \
     musl \
+    libsndfile1
     && rm -rf /var/lib/apt/lists/*
 
 # 2. CREATE THE BRIDGE (The critical step)

@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from contextlib import asynccontextmanager
 from app.schemas import ClinicalNoteRequest, DiagnosisResponse
 from app.model import predictor 
+from transformers import pipeline
 import os
 
 # 1. Define the lifespan (startup/shutdown logic)
@@ -22,6 +23,9 @@ async def lifespan(app: FastAPI):
     # --- SHUTDOWN ---
     print("🛑 Cleaning up...")
 
+
+
+
 # 2. Create the 'app' object
 app = FastAPI(lifespan=lifespan, title="Med-Gemma Impact API")
 
@@ -37,6 +41,25 @@ def check_emergency(notes: str, symptoms: list) -> bool:
             return True
     return False
 # ---------------------------------
+# Initialize the MedASR pipeline (Ears)
+# We use the CPU version of torch specifically
+med_asr_pipe = pipeline(
+    "automatic-speech-recognition", 
+    model="google/medasr",
+    device="cpu"
+)
+
+@app.post("/transcribe")
+async def transcribe_audio(file: UploadFile = File(...)):
+    # Save temporary audio file
+    with open("temp_audio.wav", "wb") as f:
+        f.write(await file.read())
+    
+    # Transcribe using MedASR
+    result = med_asr_pipe("temp_audio.wav")
+    return {"transcription": result["text"]}
+
+
 
 # 3. Define the endpoints
 @app.get("/")

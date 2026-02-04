@@ -1,4 +1,5 @@
 import streamlit as st
+from streamlit_mic_recorder import mic_recorder
 import requests
 import json
 import os
@@ -10,6 +11,28 @@ st.set_page_config(page_title="Med-Gemma Triage", page_icon="🏥")
 
 # 2. The UI Layout
 st.title("🏥 Med-Gemma: Clinical Triage Assistant")
+
+# Add a voice recording section
+st.subheader("Dictate Symptoms")
+audio = mic_recorder(
+    start_prompt="⏺️ Start Dictation",
+    stop_prompt="⏹️ Stop",
+    key='recorder'
+)
+
+# Process the audio if recorded
+if audio:
+    with st.spinner("Transcribing medical dictation..."):
+        # Send audio bytes to our new /transcribe endpoint
+        files = {'file': audio['bytes']}
+        response = requests.post(f"{st.secrets['API_URL']}/transcribe", files=files)
+        
+        if response.status_code == 200:
+            transcription = response.json().get("transcription")
+            # Fill the symptoms box with the transcription
+            st.session_state.symptoms = transcription
+            st.success("Transcription complete!")
+
 st.markdown("---")  
 
 col1, col2 = st.columns(2)
